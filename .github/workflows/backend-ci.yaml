@@ -28,7 +28,7 @@ jobs:
         run: pip install pipenv
 
       - name: Install dependencies
-        run: pipenv install --dev --deploy
+        run: CFLAGS="-std=gnu17 -Wno-error=incompatible-pointer-types" pipenv install --dev --deploy
 
       - name: Run lint
         run: pipenv run lint
@@ -51,7 +51,7 @@ jobs:
         run: pip install pipenv
 
       - name: Install dependencies
-        run: pipenv install --dev --deploy
+        run: CFLAGS="-std=gnu17 -Wno-error=incompatible-pointer-types" pipenv install --dev --deploy
 
       - name: Run tests
         run: pipenv run test
