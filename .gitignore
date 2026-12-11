@@ -2,3 +2,6 @@
 .terraform/
 *.tfstate
 *.tfstate.*
+
+# Local Terraform plans
+*.tfplan
