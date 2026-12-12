@@ -42,7 +42,7 @@ jobs:
           cache: npm
           cache-dependency-path: starter/frontend/package-lock.json
       - run: npm ci
-      - run: FAIL_TEST=true npm test -- --watchAll=false
+      - run: npm test -- --watchAll=false
         env:
           CI: true
 
