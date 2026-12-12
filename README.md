@@ -410,3 +410,49 @@ kustomize build | kubectl apply -f -
 ## License
 
 [License](LICENSE.md)
+
+## Implemented CI/CD and Deployment
+
+### Architecture
+
+GitHub Actions validates the React/TypeScript frontend and Flask/Python backend, builds Docker images tagged with the commit SHA, pushes them to Amazon ECR, and deploys them to Amazon EKS.
+
+### Workflows
+
+| Workflow file | Trigger | Main checks |
+|---|---|---|
+| `.github/workflows/frontend-ci.yaml` | Pull request to `main`; manual dispatch | Lint and tests run in parallel; Docker build waits for both |
+| `.github/workflows/backend-ci.yaml` | Pull request to `main`; manual dispatch | Lint and tests run in parallel; Docker build waits for both |
+| `.github/workflows/frontend-cd.yaml` | Push to `main`; manual dispatch | Lint and tests, then build, push to ECR, and deploy to EKS |
+| `.github/workflows/backend-cd.yaml` | Push to `main`; manual dispatch | Lint and tests, then build, push to ECR, and deploy to EKS |
+
+The frontend Docker build receives `REACT_APP_MOVIE_API_URL` as a build argument. CD images are tagged with the triggering commit SHA. The workflows use GitHub Actions secrets for AWS credentials; no credential values are stored in this repository.
+
+### AWS deployment verified
+
+- **Region:** `us-east-1`
+- **EKS cluster:** `cluster`
+- **Managed node group:** `udacity`
+- **Backend ECR:** `587289672893.dkr.ecr.us-east-1.amazonaws.com/backend`
+- **Frontend ECR:** `587289672893.dkr.ecr.us-east-1.amazonaws.com/frontend`
+- **Verified image tag:** `b64632ce8bc25919143427873c31922c1ec6321f`
+
+At verification, the Kubernetes node was Ready, both deployments were available at `1/1`, and both Services had endpoints.
+
+- **Backend:** `http://ace4fc66791244407b54378d0218b02a-1554491550.us-east-1.elb.amazonaws.com`
+- **Frontend:** `http://afc75ad375af74b75b91b92e38f5314d-1786314969.us-east-1.elb.amazonaws.com`
+
+The backend `GET /movies` endpoint returned HTTP 200 with *Top Gun: Maverick*, *Sonic the Hedgehog*, and *A Quiet Place*. The frontend displayed the same three titles. These load-balancer URLs depend on the AWS environment remaining active and may stop working after cleanup.
+
+### Failure-gating verification
+
+On temporary verification branches, `FAIL_TEST=true` was used to intentionally fail the tests:
+
+- Both CI workflows: lint passed, tests failed, and build jobs were skipped.
+- Both CD workflows: lint passed, tests failed, build-and-deploy jobs were skipped, and failure-notification jobs succeeded.
+
+The temporary test changes were restored and were not merged into `main`.
+
+### Evidence
+
+Screenshots are stored in `evidence/`. Screenshots `02`–`16` document successful workflows, deployment and application responses, and failure-gating checks. Screenshot `01` is excluded from the success evidence because it shows older failed runs.
