@@ -54,7 +54,7 @@ jobs:
         run: CFLAGS="-std=gnu17 -Wno-error=incompatible-pointer-types" pipenv install --dev --deploy
 
       - name: Run tests
-        run: FAIL_TEST=true pipenv run test
+        run: pipenv run test
 
   build:
     runs-on: ubuntu-latest
